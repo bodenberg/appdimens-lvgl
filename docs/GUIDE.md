@@ -18,4 +18,8 @@ Tiny TTF / FreeType you can render the exact size: `lv_tiny_ttf_create_data(data
 
 ## Memory
 `ad_metrics` (float table, 2.1 KB) + Q16 pixel table (2.1 KB) + bindings (12 B each). Lower
-`LV_APPDIMENS_MAX_BINDINGS` on very small parts.
+`LV_APPDIMENS_MAX_BINDINGS` on very small parts. A resolution change needs a few hundred bytes of stack.
+
+Custom strategies (`appdimens_custom.h`, 32-bit Cortex-M): the 13 built-ins and presets take 6.6 KB of heap from the first
+use on (15.5 KB for a moment while they load) and 3.5 KB of stack; after that a value takes under 1 KB of stack. Load
+documents from a task with at least 6 KB of stack, and set `ADC_MAX_DEPTH` to 32 when they come from outside.
