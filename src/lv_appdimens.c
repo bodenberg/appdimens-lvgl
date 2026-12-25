@@ -114,17 +114,25 @@ static bool publish(int32_t hor, int32_t ver, int32_t dpi)
     in.font_scale = (ad_real)(ad_s.font_scale > 0 ? ad_s.font_scale : 1.0f);
     in.dpi = (ad_real)(dpi > 0 ? dpi : 160);
     in.ui_mode = ad_s.ui_mode;
-    ad_metrics next;
-    ad_metrics_init(&next, &in);
-    if(ad_ready && ad_metrics_same(&next, &ad_s.m)) return false;
-    next.generation = ad_s.m.generation + 1;
-    ad_s.m = next;
+    /* Compare the inputs and build in place: no second snapshot (2 to 4 KB) on the task's stack. */
+    ad_input_sanitize(&in);
+    if(ad_ready && ad_input_same(&in, &ad_s.m.in)) return false;
+    const uint32_t generation = ad_s.m.generation + 1;
+    ad_metrics_init(&ad_s.m, &in);
+    ad_s.m.generation = generation;
     ad_s.hor = hor;
     ad_s.ver = ver;
     ad_s.dpi = dpi;
-    for(int s = 0; s < AD_STRATEGY_COUNT; s++)
-        for(int i = 0; i < AD_SLOT_COUNT; i++) ad_s.pxq[s][i] = q16((double)next.table[s][i] * density);
-    ad_s.font_q = q16((double)next.in.font_scale);
+    for(int s = 0; s < AD_STRATEGY_COUNT; s++) {
+        const ad_real * t = ad_s.m.table[s];
+        for(int i = 0; i < AD_SLOT_COUNT; i++) {
+            /* An inverter variant reads one of the three axes, so its factor is already converted. */
+            int j = i & 3;
+            while(j < i && t[j] != t[i]) j += 4;
+            ad_s.pxq[s][i] = j < i ? ad_s.pxq[s][j] : q16((double)t[i] * density);
+        }
+    }
+    ad_s.font_q = q16((double)ad_s.m.in.font_scale);
     ad_ready = true;
     apply_bindings();
     for(uint8_t i = 0; i < ad_s.listener_count; i++) ad_s.listeners[i].cb(&ad_s.m, ad_s.listeners[i].user);
