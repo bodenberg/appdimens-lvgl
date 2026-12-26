@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with: { python-version: "3.13" }
-      - run: pip install platformio idf-component-manager
+      - run: pip install platformio idf-component-manager pyyaml
       - name: Versions agree
         env:
           PUBLISH: ${{ inputs.publish }}
