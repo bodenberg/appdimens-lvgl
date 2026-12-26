@@ -5,6 +5,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 # One run per change: a branch with a pull request used to run everything twice, and macOS runners are scarce.
 concurrency:
   group: ci-${{ github.ref }}
@@ -13,8 +16,9 @@ concurrency:
 jobs:
   core:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: |
           for v in "" "-DAD_USE_DOUBLE" "-DAD_NO_LIBM" "-DAD_FIXED_POINT" "-DAD_FIXED_POINT -DAD_NO_LIBM"; do
             cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic $v -Isrc -Itests tests/test_core.c -o t -lm && ./t
@@ -26,17 +30,19 @@ jobs:
           done
   lvgl:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       matrix:
         lvgl: ["8", "9"]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: git clone --depth 1 -b release/v${{ matrix.lvgl == '8' && '8.3' || '9.2' }} https://github.com/lvgl/lvgl ../lvgl
       - run: EXTRA_CFLAGS="-fsanitize=address,undefined" tests/run_lvgl_tests.sh ../lvgl ${{ matrix.lvgl }}
   mcu:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi
       - run: |
           for cpu in "cortex-m0 -mthumb -mfloat-abi=soft" "cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -mfloat-abi=hard" "cortex-m33 -mthumb"; do
@@ -48,11 +54,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           repository: bodenberg/appdimens
-          ref: 7659960462d9c738cef18a2fa6aecde425656ccc   # the version of the shared cases this library passes
+          ref: 8939c4127c8d557fbb13186ad537576a9407e872   # the version of the shared cases this library passes
           path: hub
           sparse-checkout: conformance
       - name: every shared case passes (float, double, no-libm)
