@@ -1,6 +1,7 @@
 # Changelog
 
 ## Latest — in production (`main`)
+- New example app, `examples/showcase`: every feature on six touch pages, for LVGL v8.3+ and v9, with a simulator for the computer (`examples/simulator`) whose `--check` tests every page on five panels.
 - Passes all 15,347 cases of the AppDimens [conformance kit](https://github.com/bodenberg/appdimens/tree/main/conformance), checked in CI (`tests/conformance`).
 - Core, new: `ad_mm_sp/ad_cm_sp/ad_inch_sp`, `ad_cm_px/ad_inch_px`, `ad_radius_from_diameter/_circumference`, `ad_resize_steps/_at/_search`, `ad_input_sanitize/_same`.
 - Core, fixed: resize never tries more than 4,096 candidates, and a huge range no longer overflows an integer; fixed-point factors below zero round to the nearest.
