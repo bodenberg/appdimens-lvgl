@@ -41,11 +41,12 @@ jobs:
   example:
     name: example app in the simulator
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       matrix:
         lvgl: ["8.3", "9.2"]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: sudo apt-get update && sudo apt-get install -y libsdl2-dev
       - name: build with ASan/UBSan
         run: |
@@ -55,7 +56,7 @@ jobs:
         run: mkdir -p shots && build/appdimens-lvgl-showcase --check shots
       - name: screens as PNG
         run: sudo apt-get install -y netpbm && for f in shots/*.ppm; do pnmtopng "$f" > "${f%.ppm}.png" && rm "$f"; done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: "showcase-lvgl${{ matrix.lvgl }}", path: shots }
   mcu:
     runs-on: ubuntu-latest
