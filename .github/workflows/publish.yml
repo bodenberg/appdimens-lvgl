@@ -1,0 +1,87 @@
+name: publish
+
+# Sends a tagged version to the ESP Component Registry and to the PlatformIO Registry.
+#
+# ESP: no token. On components.espressif.com, create the component `appdimens-lvgl` in your namespace and add a trusted
+# uploader with repository `bodenberg/appdimens-lvgl` and workflow `publish.yml`.
+# PlatformIO: the secret PLATFORMIO_AUTH_TOKEN, printed by `pio account token` after `pio account login`.
+#
+# Without a tag, or with "publish" off, it only builds both packages.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish (run it on the tag of the version)
+        type: boolean
+        default: false
+  pull_request:
+    paths: [.github/workflows/publish.yml, library.json, idf_component.yml, library.properties]
+
+permissions:
+  contents: read
+
+env:
+  # The registry namespace of the account that publishes.
+  NAMESPACE: bodenberg
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: pip install platformio idf-component-manager
+      - name: Versions agree
+        env:
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          library="$(python -c "import json; print(json.load(open('library.json'))['version'])")"
+          component="$(python -c "import yaml; print(yaml.safe_load(open('idf_component.yml'))['version'])")"
+          arduino="$(sed -n 's/^version=//p' library.properties)"
+          echo "library.json $library, idf_component.yml $component, library.properties $arduino"
+          if [ "$library" != "$component" ] || [ "$library" != "$arduino" ]; then echo "::error::The versions differ"; exit 1; fi
+          if [ "$PUBLISH" = true ] && { [ "$GITHUB_REF_TYPE" != tag ] || [ "${GITHUB_REF_NAME#v}" != "$library" ]; }; then
+            echo "::error::Run this on the tag of version $library, not on $GITHUB_REF_NAME"; exit 1
+          fi
+      - name: PlatformIO package
+        run: |
+          pio pkg pack -o /tmp/platformio.tar.gz .
+          tar -tzf /tmp/platformio.tar.gz
+      - name: ESP component
+        run: |
+          compote component pack --name appdimens-lvgl --dest-dir /tmp/esp
+          tar -tzf /tmp/esp/*.tgz
+
+  esp:
+    if: inputs.publish
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: espressif/upload-components-ci-action@v2
+        with:
+          components: "appdimens-lvgl: ."
+          namespace: ${{ env.NAMESPACE }}
+
+  platformio:
+    if: inputs.publish
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: pip install platformio
+      - name: Publish
+        env:
+          PLATFORMIO_AUTH_TOKEN: ${{ secrets.PLATFORMIO_AUTH_TOKEN }}
+        run: |
+          [ -n "$PLATFORMIO_AUTH_TOKEN" ] || { echo "::error::The secret PLATFORMIO_AUTH_TOKEN is not set"; exit 1; }
+          pio pkg publish --type library --owner "$NAMESPACE" --no-interactive .
