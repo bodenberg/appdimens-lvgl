@@ -38,6 +38,25 @@ jobs:
       - uses: actions/checkout@v7
       - run: git clone --depth 1 -b release/v${{ matrix.lvgl == '8' && '8.3' || '9.2' }} https://github.com/lvgl/lvgl ../lvgl
       - run: EXTRA_CFLAGS="-fsanitize=address,undefined" tests/run_lvgl_tests.sh ../lvgl ${{ matrix.lvgl }}
+  example:
+    name: example app in the simulator
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        lvgl: ["8.3", "9.2"]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libsdl2-dev
+      - name: build with ASan/UBSan
+        run: |
+          cmake -S examples/simulator -B build -DLVGL_TAG=release/v${{ matrix.lvgl }} -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_FLAGS="-O1 -fsanitize=address,undefined -fno-sanitize-recover=all"
+          cmake --build build -j4
+      - name: every page on five panels
+        run: mkdir -p shots && build/appdimens-lvgl-showcase --check shots
+      - name: screens as PNG
+        run: sudo apt-get install -y netpbm && for f in shots/*.ppm; do pnmtopng "$f" > "${f%.ppm}.png" && rm "$f"; done
+      - uses: actions/upload-artifact@v4
+        with: { name: "showcase-lvgl${{ matrix.lvgl }}", path: shots }
   mcu:
     runs-on: ubuntu-latest
     timeout-minutes: 20

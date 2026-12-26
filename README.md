@@ -47,6 +47,28 @@ static const lv_font_t * const fonts[] = { &lv_font_montserrat_14, &lv_font_mont
 lv_obj_set_style_text_font(label, lv_ad_font_for(fonts, 3, AD_SCALED, 0, 16), 0);  // best bitmap font for 16ssp
 ```
 
+## Example app and simulator
+
+[`examples/showcase`](examples/showcase/showcase.c) shows everything on six touch pages, for LVGL v8.3+ and v9: the 12 strategies
+side by side, axis variants and suffixes, custom strategies (JSON, a text formula and a C function), resize, a ruler in real
+millimetres, text with the font scale, and resolution, rotation, pixel or DPI mode and device type.
+
+![Pages of the example app on an 800 x 480 panel](docs/images/showcase.png)
+
+On a computer (install SDL2 for the window; LVGL is downloaded unless you give `-DLVGL_DIR=`):
+
+```bash
+cmake -S examples/simulator -B build/simulator && cmake --build build/simulator
+./build/simulator/appdimens-lvgl-showcase 480x320        # mouse = touch, R = rotate, 1 to 5 = other panels
+./build/simulator/appdimens-lvgl-showcase --check shots  # checks every page on five panels and saves the screens
+```
+
+On a board, add `examples/showcase/showcase.c` to the build, enable the Montserrat fonts it lists in `lv_conf.h` and call
+`showcase_create()` after `lv_init()` and the display driver. Only the open page is in memory: the whole tour of `--check` peaks
+at 38 KB of LVGL heap on v9 and 23 KB on v8, on a 64-bit computer.
+
+[`examples/basic.c`](examples/basic.c) is the smallest possible program.
+
 ## Modes
 
 | Mode | Design unit | Use when |
@@ -130,7 +152,8 @@ Same token names and the same math on every platform — [hub](https://github.co
 **AppDimens para LVGL** (v8.3 e v9): use `lv_ad_sdp(16)` em vez de `16` e a interface mantém a proporção em qualquer
 display (relógio redondo, TFT 320×240, painel 800×480, HMI 1024×600…), atualizando sozinha quando a resolução ou a
 rotação mudam. Caminho quente só com inteiros (funciona em MCU sem FPU), sem alocação dinâmica, ~6 KB. Pacotes para
-ESP-IDF, PlatformIO, Arduino, Zephyr e CMake.
+ESP-IDF, PlatformIO, Arduino, Zephyr e CMake. O aplicativo de exemplo completo, com simulador para
+computador, está em [`examples/showcase`](examples/showcase/showcase.c).
 
 ## Author
 
