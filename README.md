@@ -17,6 +17,8 @@ Part of the [AppDimens family](https://github.com/bodenberg/appdimens) — same 
 
 ## Install
 
+Version 3.2.0 has no version tag yet. Until the first release, use the repository itself (copy it, a submodule, or its Git address in PlatformIO's `lib_deps`); the registry names below are for after it.
+
 | Toolchain | How |
 |-----------|-----|
 | **ESP-IDF** (ESP32, S2, S3, C3, C6, P4) | `idf.py add-dependency "bodenberg/appdimens-lvgl^3.2.0"` or copy into `components/` |
@@ -143,6 +145,10 @@ Same token names and the same math on every platform — [hub](https://github.co
 | LVGL 8/9 — MCUs, embedded Linux | **appdimens-lvgl** (this repository) | `lv_ad_sdp(16)` |
 | Roku — BrightScript / SceneGraph | [appdimens-roku](https://github.com/bodenberg/appdimens-roku) | `sdp(16)` · `ad.sdp(16)` |
 | Python — Tkinter, Qt, Kivy, pygame, Blender | [appdimens-py](https://github.com/bodenberg/appdimens-py) | `ad.sdp(16)` |
+| PHP — Laravel, Symfony, WordPress | [appdimens-php](https://github.com/bodenberg/appdimens-php) | `$d->sdp(16)` · `16sdp` |
+| Rust — egui, iced, Slint, Bevy, embedded | [appdimens-rust](https://github.com/bodenberg/appdimens-rust) | `d.sdp(16.0)` |
+| HarmonyOS — ArkTS, ArkUI | [appdimens-harmonyos](https://github.com/bodenberg/appdimens-harmonyos) | `sdp(16)` |
+| Go — Fyne, Gio, Ebitengine | [appdimens-go](https://github.com/bodenberg/appdimens-go) | `d.Sdp(16)` |
 | Games — Unity, Unreal, Godot, C/C++, .NET, Android | [appdimens-games](https://github.com/bodenberg/appdimens-games) | `64f.ASdp()` · `AppDimens.asdp(64)` · `appdimens::asdp(64)` |
 
 <!-- appdimens-family:end -->
