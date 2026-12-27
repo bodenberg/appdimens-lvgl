@@ -17,7 +17,7 @@ if(ZEPHYR_BASE)
 endif()
 
 cmake_minimum_required(VERSION 3.13)
-project(appdimens_lvgl VERSION 3.2.0 LANGUAGES C)
+project(appdimens_lvgl VERSION 3.3.0 LANGUAGES C)
 add_library(appdimens_lvgl STATIC src/lv_appdimens.c)
 target_include_directories(appdimens_lvgl PUBLIC src)
 target_compile_definitions(appdimens_lvgl PUBLIC LV_LVGL_H_INCLUDE_SIMPLE)

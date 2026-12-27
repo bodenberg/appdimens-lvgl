@@ -4,7 +4,7 @@
 
 **Design once. The same UI keeps its proportions on a 240×240 round watch, a 320×240 TFT, an 800×480 panel, a 1024×600 HMI and a 1080p kiosk — and adapts by itself when the resolution or rotation changes.**
 
-[![Release](https://img.shields.io/badge/release-3.2.0-1d4ed8.svg)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/release-3.3.0-1d4ed8.svg)](CHANGELOG.md)
 [![LVGL](https://img.shields.io/badge/LVGL-8.3%20%7C%209.x-15803d.svg)](#install)
 [![MCU](https://img.shields.io/badge/hot%20path-integer%20only%20(no%20FPU)-f59e0b.svg)](#precision-and-performance)
 [![License](https://img.shields.io/badge/license-Apache%202.0-15803d.svg)](LICENSE)
@@ -17,12 +17,10 @@ Part of the [AppDimens family](https://github.com/bodenberg/appdimens) — same 
 
 ## Install
 
-Version 3.2.0 has no version tag yet. Until the first release, use the repository itself (copy it, a submodule, or its Git address in PlatformIO's `lib_deps`); the registry names below are for after it.
-
 | Toolchain | How |
 |-----------|-----|
-| **ESP-IDF** (ESP32, S2, S3, C3, C6, P4) | `idf.py add-dependency "bodenberg/appdimens-lvgl^3.2.0"` or copy into `components/` |
-| **PlatformIO** | `lib_deps = bodenberg/appdimens-lvgl@^3.2.0` |
+| **ESP-IDF** (ESP32, S2, S3, C3, C6, P4) | `idf.py add-dependency "bodenberg/appdimens-lvgl^3.3.0"` or copy into `components/` |
+| **PlatformIO** | `lib_deps = bodenberg/appdimens-lvgl@^3.3.0` |
 | **Arduino** | Library Manager → *AppDimens LVGL* (or zip install) |
 | **Zephyr** | add as a module (`zephyr/module.yml`) |
 | **CMake** (STM32CubeIDE, NXP MCUXpresso, RP2040 SDK, Linux fbdev/DRM/SDL) | `add_subdirectory(appdimens-lvgl)` → `appdimens::lvgl` |
