@@ -1,6 +1,6 @@
 {
   "name": "appdimens-lvgl",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "description": "AppDimens for LVGL v8/v9: responsive sdp/ssp sizes for any display, integer hot path, auto-update on resolution/rotation change",
   "keywords": "lvgl, responsive, dpi, scaling, display, ui, embedded, esp32, stm32, rp2040",
   "license": "Apache-2.0",

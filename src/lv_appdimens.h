@@ -11,7 +11,7 @@
  *   lv_ad_style_bind_pad_all(&style, AD_SCALED, AD_SLOT(AD_VAR_S, 0), 12);
  *
  * Integer hot path (no FPU needed): one 64-bit multiply over a Q16.16 table built once per
- * resolution change. Zero heap allocation. Version 3.2.0 · Apache-2.0.
+ * resolution change. Zero heap allocation. Version 3.3.0 · Apache-2.0.
  */
 #ifndef LV_APPDIMENS_H
 #define LV_APPDIMENS_H
